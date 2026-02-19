@@ -1,0 +1,549 @@
+{
+  "info": {
+    "name": "Orders Management System API",
+    "description": "Colección completa de endpoints para Order Service y Customer Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "1"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{jwt_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "order_service_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "customer_service_url",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "order_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login - Get JWT Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('jwt_token', jsonData.token);",
+                  "    console.log('Token guardado:', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"api_key\": \"test-api-key-123\"\n}"
+            },
+            "url": {
+              "raw": "{{order_service_url}}/api/v1/auth/login",
+              "host": ["{{order_service_url}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "Obtener token JWT usando API key. El token se guarda automáticamente en la variable de colección."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Order Service",
+      "item": [
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "List Orders",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/orders?customer_id={{customer_id}}&page=1&per_page=20",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "orders"],
+                  "query": [
+                    {
+                      "key": "customer_id",
+                      "value": "{{customer_id}}",
+                      "description": "Filtrar por customer_id (opcional)"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "description": "Número de página"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20",
+                      "description": "Resultados por página (max 100)"
+                    },
+                    {
+                      "key": "status",
+                      "value": "pending",
+                      "description": "Filtrar por status (opcional)",
+                      "disabled": true
+                    },
+                    {
+                      "key": "product_name",
+                      "value": "",
+                      "description": "Buscar por nombre de producto (opcional)",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lista todos los pedidos con paginación y filtros opcionales."
+              },
+              "response": []
+            },
+            {
+              "name": "Create Order",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.collectionVariables.set('order_id', jsonData.id);",
+                      "    pm.collectionVariables.set('customer_id', jsonData.customer_id);",
+                      "    console.log('Order creado:', jsonData.id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"order\": {\n    \"customer_id\": \"{{customer_id}}\",\n    \"product_name\": \"Producto de Prueba\",\n    \"quantity\": 2,\n    \"price\": 99.99,\n    \"status\": \"pending\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/orders",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "orders"]
+                },
+                "description": "Crea un nuevo pedido. Requiere que el customer_id exista en Customer Service."
+              },
+              "response": []
+            },
+            {
+              "name": "Get Order by ID",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/orders/{{order_id}}",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "orders", "{{order_id}}"]
+                },
+                "description": "Obtiene un pedido específico por su ID."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Health & Metrics",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/health",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["health"]
+                },
+                "description": "Verifica el estado de salud del servicio (DB, RabbitMQ, Redis)."
+              },
+              "response": []
+            },
+            {
+              "name": "Ready Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/ready",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["ready"]
+                },
+                "description": "Verifica si el servicio está listo para recibir tráfico."
+              },
+              "response": []
+            },
+            {
+              "name": "Metrics",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/metrics",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "metrics"]
+                },
+                "description": "Obtiene métricas del servicio."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Feature Flags",
+          "item": [
+            {
+              "name": "Get Feature Flags",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/feature_flags",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "feature_flags"]
+                },
+                "description": "Obtiene el estado de todas las feature flags."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "GraphQL (Bonus)",
+          "item": [
+            {
+              "name": "GraphQL Query - List Orders",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"query { orders(customerId: \\\"{{customer_id}}\\\", limit: 10) { id productName quantity price status customer { customerName ordersCount } } }\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{order_service_url}}/graphql",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["graphql"]
+                },
+                "description": "Consulta GraphQL para listar pedidos con información del cliente."
+              },
+              "response": []
+            },
+            {
+              "name": "GraphQL Mutation - Create Order",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"query\": \"mutation { createOrder(customerId: \\\"{{customer_id}}\\\", productName: \\\"Producto GraphQL\\\", quantity: 1, price: 50.00) { id productName totalAmount status } }\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{order_service_url}}/graphql",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["graphql"]
+                },
+                "description": "Mutation GraphQL para crear un pedido."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customer Service",
+      "item": [
+        {
+          "name": "Customers",
+          "item": [
+            {
+              "name": "Get Customer by ID",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "if (pm.response.code === 200) {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.collectionVariables.set('customer_id', jsonData.customer_id);",
+                      "    console.log('Customer ID guardado:', jsonData.customer_id);",
+                      "}"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{customer_service_url}}/api/v1/customers/{{customer_id}}",
+                  "host": ["{{customer_service_url}}"],
+                  "path": ["api", "v1", "customers", "{{customer_id}}"]
+                },
+                "description": "Obtiene información de un cliente por su customer_id. El customer_id se guarda automáticamente en la variable de colección."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Health",
+          "item": [
+            {
+              "name": "Health Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{customer_service_url}}/health",
+                  "host": ["{{customer_service_url}}"],
+                  "path": ["health"]
+                },
+                "description": "Verifica el estado de salud del servicio."
+              },
+              "response": []
+            },
+            {
+              "name": "Ready Check",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{customer_service_url}}/ready",
+                  "host": ["{{customer_service_url}}"],
+                  "path": ["ready"]
+                },
+                "description": "Verifica si el servicio está listo."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Flujos Completos",
+      "item": [
+        {
+          "name": "Flujo: Crear Pedido Completo",
+          "item": [
+            {
+              "name": "1. Login",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"api_key\": \"test-api-key\"\n}"
+                },
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/auth/login",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "auth", "login"]
+                }
+              }
+            },
+            {
+              "name": "2. Obtener Customer (para tener customer_id)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{customer_service_url}}/api/v1/customers/:customer_id",
+                  "host": ["{{customer_service_url}}"],
+                  "path": ["api", "v1", "customers", ":customer_id"],
+                  "variable": [
+                    {
+                      "key": "customer_id",
+                      "value": "usar-un-customer-id-de-los-seeds",
+                      "description": "Usar un customer_id existente de los seeds"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "3. Crear Pedido",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{jwt_token}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"order\": {\n    \"customer_id\": \"{{customer_id}}\",\n    \"product_name\": \"Producto desde Postman\",\n    \"quantity\": 3,\n    \"price\": 149.99,\n    \"status\": \"pending\"\n  }\n}"
+                },
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/orders",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "orders"]
+                }
+              }
+            },
+            {
+              "name": "4. Verificar Pedido Creado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/orders/{{order_id}}",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "orders", "{{order_id}}"]
+                }
+              }
+            },
+            {
+              "name": "5. Verificar Customer Actualizado",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{customer_service_url}}/api/v1/customers/{{customer_id}}",
+                  "host": ["{{customer_service_url}}"],
+                  "path": ["api", "v1", "customers", "{{customer_id}}"]
+                },
+                "description": "Verifica que orders_count se haya incrementado después de procesar el evento."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Flujo: Listar Pedidos de un Cliente",
+          "item": [
+            {
+              "name": "1. Obtener Customer",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{customer_service_url}}/api/v1/customers/:customer_id",
+                  "host": ["{{customer_service_url}}"],
+                  "path": ["api", "v1", "customers", ":customer_id"],
+                  "variable": [
+                    {
+                      "key": "customer_id",
+                      "value": "usar-un-customer-id-existente"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "2. Listar Pedidos del Cliente",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{order_service_url}}/api/v1/orders?customer_id={{customer_id}}&page=1&per_page=20",
+                  "host": ["{{order_service_url}}"],
+                  "path": ["api", "v1", "orders"],
+                  "query": [
+                    {
+                      "key": "customer_id",
+                      "value": "{{customer_id}}"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "per_page",
+                      "value": "20"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
