@@ -1,0 +1,26 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: customer_service_development
+  username: postgres
+  password: postgres
+  host: localhost
+  port: 5433
+
+test:
+  <<: *default
+  database: customer_service_test
+  username: postgres
+  password: postgres
+  host: localhost
+  port: 5433
+
+production:
+  <<: *default
+  url: <%= ENV['DATABASE_URL'] %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>

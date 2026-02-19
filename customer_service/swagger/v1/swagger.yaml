@@ -1,0 +1,84 @@
+openapi: 3.0.1
+info:
+  title: Customer Service API V1
+  version: v1
+  description: |
+    API documentation for Customer Service microservice.
+    
+    This service manages customer information and listens to order events
+    to update customer order counts.
+servers:
+  - url: http://localhost:3001
+    description: Development server
+  - url: https://api.customers.example.com
+    description: Production server
+tags:
+  - name: Customers
+    description: Customer management operations
+  - name: Health
+    description: Health check endpoints
+paths:
+  /api/v1/customers/{id}:
+    get:
+      tags:
+        - Customers
+      summary: Get customer
+      description: Returns customer information by customer_id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Returns the health status of the service
+      responses:
+        '200':
+          description: Service is healthy
+components:
+  schemas:
+    Customer:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        customer_id:
+          type: string
+        customer_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        address:
+          type: string
+        orders_count:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string

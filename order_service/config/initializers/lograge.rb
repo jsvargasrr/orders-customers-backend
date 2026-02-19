@@ -1,0 +1,16 @@
+# Structured logging configuration
+Rails.application.configure do
+  config.lograge.enabled = true
+  config.lograge.formatter = Lograge::Formatters::Json.new
+
+  config.lograge.custom_options = lambda do |event|
+    {
+      request_id: event.payload[:request_id],
+      user_id: event.payload[:user_id],
+      remote_ip: event.payload[:remote_ip],
+      user_agent: event.payload[:user_agent]
+    }
+  end
+
+  config.lograge.ignore_actions = ['HealthController#check', 'HealthController#ready']
+end

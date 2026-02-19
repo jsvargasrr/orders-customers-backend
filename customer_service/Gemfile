@@ -1,0 +1,57 @@
+source 'https://rubygems.org'
+git_source(:github) { |repo| "https://github.com/#{repo}.git" }
+
+ruby '3.2.0'
+
+# Core Rails
+gem 'rails', '~> 7.1.0'
+gem 'pg', '~> 1.5'
+gem 'puma', '~> 6.0'
+
+# API
+gem 'jbuilder', '~> 2.13'
+gem 'rack-cors'
+
+# API Documentation (Swagger)
+gem 'rswag', '~> 2.14'
+gem 'rswag-api', '~> 2.14'
+gem 'rswag-ui', '~> 2.14'
+
+# RabbitMQ
+gem 'bunny', '~> 2.23'
+
+# Background Jobs
+gem 'sidekiq', '~> 7.2'
+
+# Authentication
+gem 'jwt', '~> 2.7'
+
+# Environment Variables
+gem 'dotenv-rails', '~> 2.8'
+
+# Logging
+gem 'lograge', '~> 0.13'
+
+# Testing
+group :development, :test do
+  gem 'rspec-rails', '~> 6.1'
+  gem 'factory_bot_rails', '~> 6.4'
+  gem 'faker', '~> 3.3'
+  gem 'shoulda-matchers', '~> 6.3'
+  gem 'simplecov', '~> 0.22', require: false
+end
+
+# Code Quality
+group :development do
+  gem 'rubocop', '~> 1.64', require: false
+  gem 'rubocop-rails', '~> 2.24', require: false
+  gem 'rubocop-rspec', '~> 2.27', require: false
+  gem 'brakeman', '~> 0.9', require: false
+  gem 'bundler-audit', '~> 0.9', require: false
+end
+
+# Debugging
+group :development do
+  gem 'pry-byebug'
+  gem 'pry-rails'
+end

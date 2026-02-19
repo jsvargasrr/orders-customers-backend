@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo "==> Setting up Order Service..."
+
+echo "==> Installing dependencies..."
+bundle install
+
+echo "==> Setting up database..."
+rails db:create
+rails db:migrate
+
+echo "==> Setup complete!"
+echo ""
+echo "To start the server:"
+echo "  rails server -p 3000"
+echo ""
+echo "To run tests:"
+echo "  bundle exec rspec"

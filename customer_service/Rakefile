@@ -1,0 +1,6 @@
+require_relative 'config/application'
+
+Rails.application.load_tasks
+
+# Load rswag tasks
+load File.expand_path('lib/tasks/rswag.rake', __dir__) if File.exist?(File.expand_path('lib/tasks/rswag.rake', __dir__))
